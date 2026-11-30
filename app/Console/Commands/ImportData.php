@@ -55,7 +55,7 @@ class ImportData extends Command
             }
 
             $nama = $this->nama($this->ambil($r, ['nama', 'name', 'nama_kurir']));
-            $user = User::create(['name' => $nama, 'role' => 'kurir', 'password' => 'Kurir12345', 'must_change_password' => true]);
+            $user = User::create(['name' => $nama, 'role' => 'kurir', 'password' => \App\Imports\KurirImport::PASSWORD_SEMENTARA, 'must_change_password' => true]);
             Courier::create([
                 'user_id' => $user->id,
                 'code' => $kode,

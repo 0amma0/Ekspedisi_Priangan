@@ -17,7 +17,24 @@ public function cariZona(string $kota): array
 
     $cacheKey = 'zona_import_' . md5(strtolower($kota));
 
-    return Cache::remember($cacheKey, now()->addHours(6), function () use ($kota) {
+    $tersimpan = Cache::get($cacheKey);
+    if ($tersimpan !== null) {
+        return $tersimpan;
+    }
+
+    $hasil = $this->panggilPusatWilayah($kota);
+
+    // Hanya jawaban pasti (found / not_found) yang disimpan 6 jam.
+    // 'unavailable' tidak di-cache supaya langsung dicoba lagi saat layanan pulih.
+    if (in_array($hasil['status'], ['found', 'not_found'], true)) {
+        Cache::put($cacheKey, $hasil, now()->addHours(6));
+    }
+
+    return $hasil;
+}
+
+private function panggilPusatWilayah(string $kota): array
+{
         try {
             $url = rtrim(
                 config('services.pusat_wilayah.url', ''),
@@ -106,7 +123,6 @@ public function cariZona(string $kota): array
                 'message' => 'Layanan Pusat Wilayah sedang tidak tersedia.',
             ];
         }
-    });
 }
 
     }

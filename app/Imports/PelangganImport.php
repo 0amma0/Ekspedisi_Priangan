@@ -16,7 +16,8 @@ class PelangganImport implements OnEachRow, WithHeadingRow, WithChunkReading
     {
         $data = $row->toArray();
 
-        $nama = trim($data['nama'] ?? '');
+        // samakan kapitalisasi nama (sama dengan perintah import:data)
+        $nama = mb_convert_case(mb_strtolower(trim($data['nama'] ?? '')), MB_CASE_TITLE, 'UTF-8');
         $telepon = Telepon::rapikan(trim($data['telepon'] ?? ''));
         $alamat = trim($data['alamat'] ?? '');
         $kota = trim($data['kota'] ?? '');

@@ -13,7 +13,6 @@ use App\Http\Controllers\Admin\ImportController;
 
 // Halaman Publik & Auth
 Route::get('/', fn() => redirect('/cek-resi'));
-Route::get('/cek-resi', [CekResiController::class, 'index']);
 Route::get('/login', [AuthController::class, 'form'])->name('login');
 Route::post('/login', [AuthController::class, 'login']);
 Route::post('/logout', [AuthController::class, 'logout'])->middleware('auth');
@@ -40,7 +39,6 @@ Route::middleware(['auth', 'role:admin'])->group(function () {
     Route::post('/paket/{paket}/tugaskan', [PaketController::class, 'tugaskan']);
     Route::post('/paket/{paket}/retur', [PaketController::class, 'retur']);
     Route::get('/cod', [PaketController::class, 'cod']);
-    Route::post('/paket/{paket}/setoran', [PaketController::class, 'setoran']);
     Route::get('/kurir/{id}/edit', [KurirController::class, 'edit']);
     Route::put('/kurir/{id}', [KurirController::class, 'update']);
     Route::get('/zona/cek', [PaketController::class, 'cekZona'])
@@ -75,14 +73,6 @@ Route::middleware(['auth', 'role:admin,manajer'])->group(function () {
 Route::middleware(['auth', 'role:manajer'])->group(function () {
     Route::post('/tarif/{zone}', [TarifController::class, 'update']);
     Route::get('/laporan', [LaporanController::class, 'index'])->name('laporan');
-});
-
-Route::get('/debug-php-ssl', function () {
-    return response()->json([
-        'php_ini' => php_ini_loaded_file(),
-        'curl_cainfo' => ini_get('curl.cainfo'),
-        'openssl_cafile' => ini_get('openssl.cafile'),
-    ]);
 });
 
 

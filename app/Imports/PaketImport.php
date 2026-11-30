@@ -39,7 +39,7 @@ class PaketImport implements OnEachRow, WithHeadingRow, WithChunkReading
         }
 
         $pengirim = trim($data['pengirim'] ?? '');
-        $namaPenerima = trim($data['penerima'] ?? '');
+        $namaPenerima = mb_convert_case(mb_strtolower(trim($data['penerima'] ?? '')), MB_CASE_TITLE, 'UTF-8');
         $teleponPenerima = Telepon::rapikan(
             trim((string) ($data['telepon_penerima'] ?? ''))
         );
@@ -208,6 +208,7 @@ class PaketImport implements OnEachRow, WithHeadingRow, WithChunkReading
                 'cod_amount' => $nilaiCod,
                 'cod_fee' => $biayaCod,
                 'status' => $status,
+                'failed_attempts' => $status === 'Retur' ? 2 : ($status === 'Gagal Kirim' ? 1 : 0),
                 'courier_id' => $courier?->id,
                 'created_by_user_id' => $adminId,
                 'cod_settled_at' => (

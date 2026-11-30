@@ -70,7 +70,6 @@ class PaketService
             ) / 6000;
             $beratDasar = max($aktual, $volumetrik);
         }
-        $beratTertagih = max(1, ceil(round($beratDasar, 2)));
         return DB::transaction(function () use ($data, $admin, $beratDasar, $volumetrik) {
 
             $manual = filled($data['zona_manual'] ?? null);
@@ -266,10 +265,22 @@ class PaketService
         DB::transaction(function () use ($paket, $admin) {
             $p = Package::lockForUpdate()->find($paket->id);
 
-            // Pastikan hanya paket COD status Terkirim yang bisa disetor
-            if (!$p->is_cod || $p->status !== 'Terkirim') {
-                throw new PaketDitolak('Hanya paket COD dengan status Terkirim yang dapat disetor.');
+            if (!$p->is_cod) {
+                throw new PaketDitolak('Paket bukan COD.');
             }
+            if ($p->status !== 'Terkirim') {
+                throw new PaketDitolak('Setoran hanya untuk paket yang sudah terkirim.');
+            }
+            // setoran hanya boleh dicatat satu kali per paket
+            if ($p->cod_settled_at !== null) {
+                throw new PaketDitolak('Setoran paket ini sudah dicatat.');
+            }
+
+            // pencatatan setoran tidak mengubah status paket
+            $p->update([
+                'cod_settled_at' => now(),
+                'cod_settled_by_user_id' => $admin->id,
+            ]);
             $this->catat($p, $p->status, $p->status, $admin->id, 'Admin', $p->courier_id, 'Setoran COD dicatat');
         });
     }

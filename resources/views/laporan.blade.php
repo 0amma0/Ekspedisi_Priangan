@@ -179,6 +179,7 @@
                             <th class="p-3 text-left font-semibold">Zona</th>
                             <th class="p-3 text-right font-semibold">Pendapatan Ongkir</th>
                             <th class="p-3 text-right font-semibold">Biaya COD</th>
+                            <th class="p-3 text-right font-semibold">Biaya Asuransi</th>
                             <th class="p-3 text-right font-semibold">Total</th>
                         </tr>
                     </thead>
@@ -188,13 +189,14 @@
                                 <td class="p-3 font-medium text-slate-700">{{ $z->zona ?? 'Tanpa zona' }}</td>
                                 <td class="p-3 text-right text-slate-600">{{ $rupiah($z->ongkir) }}</td>
                                 <td class="p-3 text-right text-slate-600">{{ $rupiah($z->biaya_cod) }}</td>
+                                <td class="p-3 text-right text-slate-600">{{ $rupiah($z->biaya_asuransi) }}</td>
                                 <td class="p-3 text-right font-semibold text-slate-800">
-                                    {{ $rupiah(($z->ongkir ?? 0) + ($z->biaya_cod ?? 0)) }}
+                                    {{ $rupiah(($z->ongkir ?? 0) + ($z->biaya_cod ?? 0) + ($z->biaya_asuransi ?? 0)) }}
                                 </td>
                             </tr>
                         @empty
                             <tr>
-                                <td colspan="4" class="p-8 text-center text-slate-400">
+                                <td colspan="5" class="p-8 text-center text-slate-400">
                                     Belum ada data pendapatan pada periode ini.
                                 </td>
                             </tr>

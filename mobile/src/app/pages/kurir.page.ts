@@ -38,7 +38,7 @@ export class KurirPage implements OnInit, OnDestroy {
   // KONFIGURASI API
   // =====================================
 
-  base = 'http://192.168.1.8:8000/api';
+  base = 'http://10.218.209.235:8000/api';
   token = localStorage.getItem('token') || '';
 
   halaman: string = this.token ? 'paket' : 'login';

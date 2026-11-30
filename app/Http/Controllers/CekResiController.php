@@ -20,7 +20,10 @@ class CekResiController extends Controller
                     'resi' => $paket->tracking_number,
                     'status' => $paket->status,
                     'telepon' => Telepon::samarkan($paket->recipient_phone),
-                    'riwayat' => $paket->histories()->orderBy('id')->get()->map(fn($h) => [
+                    'riwayat' => $paket->histories()
+                        // baris setoran COD (status tidak berubah) tidak untuk publik
+                        ->where(fn($q) => $q->whereNull('from_status')->orWhereColumn('from_status', '!=', 'to_status'))
+                        ->orderBy('id')->get()->map(fn($h) => [
                         'waktu' => $h->created_at->format('d-m-Y H:i'),
                         'status' => $h->to_status,
                         'catatan' => $h->notes,

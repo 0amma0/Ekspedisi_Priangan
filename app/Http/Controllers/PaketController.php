@@ -165,10 +165,6 @@ class PaketController extends Controller
         return view('cod', compact('pakets'));
     }
 
-    public function setoran(Package $paket, PaketService $svc, Request $r)
-    {
-        return $this->jalankan(fn() => $svc->catatSetoran($paket, $r->user()), 'Setoran COD dicatat.');
-    }
     public function cekZona(Request $request)
     {
         $request->validate([
@@ -181,34 +177,12 @@ class PaketController extends Controller
 
         return response()->json($hasil);
     }
-    public function setoranCod(Package $paket)
+    public function setoranCod(Package $paket, PaketService $svc, Request $r)
     {
-        DB::transaction(function () use ($paket) {
-
-            $baris = Package::whereKey($paket->id)
-                ->lockForUpdate()
-                ->firstOrFail();
-
-            abort_unless($baris->is_cod, 422, 'Paket bukan COD.');
-
-            abort_unless(
-                $baris->status === 'Terkirim',
-                422,
-                'Setoran hanya untuk paket yang sudah terkirim.'
-            );
-
-            abort_if(
-                $baris->cod_settled_at !== null,
-                422,
-                'Setoran paket ini sudah dicatat.'
-            );
-
-            $baris->update([
-                'cod_settled_at' => now(),
-                'cod_settled_by_user_id' => request()->user()->getAuthIdentifier(),
-            ]);
-        });
-
-        return back()->with('ok', 'Setoran COD berhasil dicatat.');
+        // Seluruh aturan setoran ada di PaketService::catatSetoran (satu pintu).
+        return $this->jalankan(
+            fn() => $svc->catatSetoran($paket, $r->user()),
+            'Setoran COD berhasil dicatat.'
+        );
     }
 }

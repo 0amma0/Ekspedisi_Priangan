@@ -62,6 +62,8 @@ class KurirController extends Controller
             return back()->with('error', 'Kurir masih membawa paket berstatus Dikirim.');
         }
         $kurir->update(['is_active' => false]);
+        // cabut token APK yang masih aktif
+        $kurir->user->tokens()->delete();
         return back()->with('ok', 'Kurir dinonaktifkan.');
     }
 

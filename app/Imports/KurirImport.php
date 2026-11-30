@@ -13,7 +13,7 @@ use Maatwebsite\Excel\Concerns\WithChunkReading;
 
 class KurirImport implements OnEachRow, WithHeadingRow, WithChunkReading
 {
-    private const PASSWORD_SEMENTARA = 'KurirPriangan2026';
+    public const PASSWORD_SEMENTARA = 'KurirPriangan2026';
 
     public int $berhasil = 0;
     public int $dilewati = 0;

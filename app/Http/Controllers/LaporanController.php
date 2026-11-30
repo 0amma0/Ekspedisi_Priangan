@@ -46,7 +46,8 @@ class LaporanController extends Controller
             ->select(
                 'zones.name as zona',
                 DB::raw('SUM(packages.shipping_cost) as ongkir'),
-                DB::raw('SUM(packages.cod_fee) as biaya_cod')
+                DB::raw('SUM(packages.cod_fee) as biaya_cod'),
+                DB::raw('SUM(packages.insurance_cost) as biaya_asuransi')
             )
             ->groupBy('zones.name')
             ->get();
@@ -83,8 +84,8 @@ class LaporanController extends Controller
         $rekap = Courier::leftJoin('packages', function ($j) use ($dari, $sampai) {
             $j->on('packages.courier_id', '=', 'couriers.id')
                 ->where('packages.is_cod', true)
-                ->where('packages.status', 'Terkirim')
-                ->whereBetween('packages.received_date', [$dari, $sampai]);
+                ->where('packages.status', 'Terkirim');
+            // rekap COD per kurir = semua paket Terkirim sampai hari ini (tidak dibatasi periode laporan)
         })
             ->select(
                 'couriers.code',
