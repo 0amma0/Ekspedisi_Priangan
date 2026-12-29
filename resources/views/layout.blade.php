@@ -418,11 +418,11 @@
                     </svg>
                 </button>
 
-                    <div class="brand-logo">PK</div>
-                    <div>
-                        <p class="brand-title">Priangan Kilat Express</p>
-                        <p class="brand-subtitle">Sistem Informasi Logistik</p>
-                    </div>
+                <div class="brand-logo">PK</div>
+                <div>
+                    <p class="brand-title">Priangan Kilat Express</p>
+                    <p class="brand-subtitle">Sistem Informasi Logistik</p>
+                </div>
             </div>
 
             @auth
